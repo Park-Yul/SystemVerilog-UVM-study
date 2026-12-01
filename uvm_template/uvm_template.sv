@@ -1,4 +1,4 @@
-`include "uvm_macros.sv"
+`include "uvm_macros.svh"
 import uvm_pkg::*;
 
 //---------------------
@@ -33,8 +33,8 @@ class OOO_seq_item extends uvm_sequence_item;
     endfunction
 
     // uvm factory registry
-    `uvm_object_utils_begin(ram_seq_item)
-    `uvm_field_int(XXX,    UVM_DEFAULT)
+    `uvm_object_utils_begin(OOO_seq_item)
+        `uvm_field_int(XXX, UVM_DEFAULT)
     `uvm_object_utils_end
 
     // function 'conver2string'
@@ -118,7 +118,7 @@ endclass
 // 4. monitor
 class OOO_monitor extends uvm_monitor;
     // uvm factory registry
-    `uvm_component_utils (OOO_monitor)
+    `uvm_component_utils(OOO_monitor)
 
     // handle declaration
     OOO_seq_item u_item;
@@ -147,7 +147,7 @@ class OOO_monitor extends uvm_monitor;
         forever begin
             u_item = OOO_seq_item::type_id::create("ITEM");
             // my code
-            uvm_info(get_name(), u_item.convert2string(), UVM_HIGH)
+            `uvm_info(get_name(), u_item.convert2string(), UVM_HIGH)
             send.write(u_item);
         end
     endtask
@@ -162,7 +162,7 @@ class OOO_agent extends uvm_agent;
     `uvm_component_utils(OOO_agent)
 
     // handle declaration
-    uvm_sequencer #(ram_seq_item) u_sqr;
+    uvm_sequencer #(OOO_seq_item) u_sqr;
     OOO_driver                    u_drv;
     OOO_monitor                   u_mon;
 
