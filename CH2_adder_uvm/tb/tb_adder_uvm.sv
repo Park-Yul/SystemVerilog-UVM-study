@@ -211,10 +211,10 @@ class adder_scoreboard extends uvm_scoreboard;
 
     // build_phase
     virtual function void build_phase(uvm_phase phase);
+        super.build_phase(phase);
         a_imp = new("IMP", this);
         pass_cnt = 0;
         fail_cnt = 0;
-        super.build_phase(phase);
     endfunction
 
     // connect_phase
