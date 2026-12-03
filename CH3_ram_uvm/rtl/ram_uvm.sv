@@ -5,7 +5,7 @@ module ram_uvm (
     input  logic [7:0] i_wdata,
     output logic [7:0] o_rdata
 );
-    logic [7:0] r_mem[15:0];
+    logic [7:0] r_mem[0:15];
 
     // SL
     always_ff @(posedge i_clk) begin
