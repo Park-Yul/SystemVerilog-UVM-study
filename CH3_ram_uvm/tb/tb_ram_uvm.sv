@@ -592,7 +592,7 @@ endclass
 
 // ram_write_read_pair_test(component L1)
 class ram_write_read_pair_test extends ram_base_test;
-    // uvm factory registrya(component)
+    // uvm factory registry(component)
     `uvm_component_utils(ram_write_read_pair_test)
 
     // constructor

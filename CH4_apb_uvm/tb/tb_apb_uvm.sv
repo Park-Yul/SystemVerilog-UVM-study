@@ -5,7 +5,7 @@ import uvm_pkg::*;
 
 // interface
 interface apb_if (
-    input logic PCKL,
+    input logic PCLK,
     input logic PRESETn
 );
     // interfaces
@@ -26,7 +26,7 @@ interface apb_if (
         output PENABLE;
         output PADDR;
         output PWDATA;
-        input       PRDATA;
+        input PRDATA;
         input PREADY;
         input PSLVERR;
     endclocking
@@ -58,14 +58,20 @@ class apb_item extends uvm_sequence_item;
 
     // constraints
     constraint c_addr {paddr inside {8'h00, 8'h04, 8'h08, 8'h0C};}
-    constraint c_data {pdata dist {32'h0:= 1, 32'hFFFF_FFFF := 1, [32'h1:32'hFFFF_FFFE] :/8};}
+    constraint c_data {
+        pdata dist {
+            32'h0 := 1,
+            32'hFFFF_FFFF := 1,
+            [32'h1 : 32'hFFFF_FFFE] :/ 8
+        };
+    }
 
-    // uvm factory registy(component)
+    // uvm factory registy(object)
     `uvm_object_utils_begin(apb_item)
-        `uvm_filed_int(pwrite, UVM_ALL_ON)
-        `uvm_filed_int(paddr, UVM_ALL_ON)
-        `uvm_filed_int(pdata, UVM_ALL_ON)
-        `uvm_filed_int(pslverr, UVM_ALL_ON)
+        `uvm_field_int(pwrite, UVM_ALL_ON)
+        `uvm_field_int(paddr, UVM_ALL_ON)
+        `uvm_field_int(pdata, UVM_ALL_ON)
+        `uvm_field_int(pslverr, UVM_ALL_ON)
     `uvm_object_utils_end
 
     // new
@@ -89,7 +95,7 @@ endclass
 
 // apb_base_seq(object)
 class apb_base_seq extends uvm_sequence #(apb_item);
-    // uvm factory registy(component)
+    // uvm factory registy(object)
     `uvm_object_utils(apb_base_seq)
 
     // hanele declaration
@@ -101,19 +107,25 @@ class apb_base_seq extends uvm_sequence #(apb_item);
     endfunction
 
     // do_write
-    task do_write(bit [7:0] a);
+    virtual task do_write(bit [7:0] a);
         tr = apb_item::type_id::create("TR");
-        strat_item(tr);
-        if(!tr.randomize() with{pwrite == 1; paddr == a})
+        start_item(tr);
+        if (!tr.randomize() with {
+                pwrite == 1;
+                paddr == a;
+            })
             `uvm_error("SEQ", "randomize fail")
         finish_item(tr);
     endtask
 
     // do_read
-    task do_read(bit [7:0] a);
+    virtual task do_read(bit [7:0] a);
         tr = apb_item::type_id::create("TR");
-        strat_item(tr);
-        if(!tr.randomize() with{pwrite == 0; paddr == a})
+        start_item(tr);
+        if (!tr.randomize() with {
+                pwrite == 0;
+                paddr == a;
+            })
             `uvm_error("SEQ", "randomize fail")
         finish_item(tr);
     endtask
@@ -121,7 +133,7 @@ endclass
 
 // apb_wr_rd_seq(object)
 class apb_wr_rd_seq extends apb_base_seq;
-    // uvm factory registy(component)
+    // uvm factory registy(object)
     `uvm_object_utils(apb_wr_rd_seq)
 
     // new
@@ -131,19 +143,20 @@ class apb_wr_rd_seq extends apb_base_seq;
 
     // body
     virtual task body();
-        repeat(10) begin
-             for(int i=0; i<4 l i++) begin
+    `uvm_info("SEQ", "==== Write / Read each register ====", UVM_LOW)
+        repeat (10) begin
+            for (int i = 0; i < 4; i++) begin
                 do_write(i * 4);
                 do_read(i * 4);
-             end   
+            end
         end
     endtask
 endclass
 
 // apb_rand_seq(object)
 class apb_rand_seq extends apb_base_seq;
-    // uvm factory registy(component)
-    `uvm_object_utils(apb_wr_rd_seq)
+    // uvm factory registy(object)
+    `uvm_object_utils(apb_rand_seq)
 
     // new
     function new(string name = "apb_rand_seq");
@@ -152,41 +165,14 @@ class apb_rand_seq extends apb_base_seq;
 
     // body
     virtual task body();
-        apb_item tr;
-        repeat(10) begin
-            tr = apb_item::type_id::create("TR");
-            start_item(tr);
-                `uvm_error("SEQ", "randomize fail");
-            finish(tr);
+        `uvm_info("SEQ", " ==== Random Access ====", UVM_LOW)
+        repeat (100) begin
+            req = apb_item::type_id::create("REQ");
+            start_item(req);
+            if (!tr.randomize()) `uvm_error("SEQ", "randomize fail");
+            finish_item(req);
         end
     endtask
-endclass
-
-
-
-
-// apb_wr_rd_seq(object)
-class apb_wr_rd_seq extends apb_base_seq;
-    // uvm factory registy(component)
-    `uvm_object_utils(apb_wr_rd_seq)
-
-    // new
-    function new(string name = "apb_wr_rd_seq");
-        super.new(name);
-    endfunction
-
-    // body
-    virtual task body();
-        repeat(10) begin
-             for(int i=0; i<4 l i++) begin
-                do_write(i * 4);
-                do_read(i * 4);
-             end   
-        end
-    endtask
-endclass
-class apb_wr_rd-_seq extends apb_base_weq;
-
 endclass
 
 // apb_drv(component L4)
@@ -241,9 +227,9 @@ class apb_drv extends uvm_driver #(apb_item);
         @(u_if.drv_cb);
         u_if.drv_cb.PSEL    <= 1;
         u_if.drv_cb.PENABLE <= 0;
-        u_if.drv_cb.PWRITE  <= tr.write;
-        u_if.drv_cb.PADDR   <= tr.addr;
-        if (tr.write) u_if.drv_cb.PWDATA <= tr.data;
+        u_if.drv_cb.PWRITE  <= tr.pwrite;
+        u_if.drv_cb.PADDR   <= tr.paddr;
+        if (tr.pwrite) u_if.drv_cb.PWDATA <= tr.pdata;
         // acess phase
         u_if.drv_cb.PENABLE <= 1;
         do @(u_if.drv_cb); while (!u_if.drv_cb.PREADY);
@@ -261,12 +247,12 @@ endclass
 class apb_mon extends uvm_monitor;
     // uvm factory registy(component)
     `uvm_component_utils(apb_mon)
+    
+    // interface declaration
+    virtual apb_if u_if;
 
     // handle declaration
     uvm_analysis_port #(apb_item) u_ap;
-
-    // interface declaration
-    virtual apb_if u_if;
 
     // new
     function new(string name = "apb_mon", uvm_component parent = null);
@@ -290,6 +276,7 @@ class apb_mon extends uvm_monitor;
     // run_phase
     virtual task run_phase(uvm_phase phase);
         apb_item tr;
+        forever begin
         @(u_if.mon_cb);
         if (u_if.PRESETn && u_if.mon_cb.PENABLE && u_if.mon_cb.PREADY) begin
             tr = apb_item::type_id::create("TR");
@@ -299,6 +286,7 @@ class apb_mon extends uvm_monitor;
             tr.pslverr = u_if.mon_cb.PSLVERR;
             `uvm_info("MON", tr.convert2string(), UVM_MEDIUM)
             u_ap.write(tr);
+        end
         end
     endtask
 
@@ -355,7 +343,7 @@ class apb_scb extends uvm_scoreboard;
 
     // variable declaration
     bit [31:0] ref_reg[4];
-    int pass_cnt, rail_cnt, wr_cnt;
+    int pass_cnt, fail_cnt, wr_cnt;
 
     // new
     function new(string name = "apb_scb", uvm_component parent = null);
@@ -414,9 +402,10 @@ class apb_scb extends uvm_scoreboard;
                   UVM_LOW)
         `uvm_info("SCB", $sformatf("=== FAIL        : %0d      ===", fail_cnt),
                   UVM_LOW)
-        if (fail_cnt == 0) `uvm_info("SCB", "=== TEST PASS !! ===". UVM_LOW)
-        else `uvm_info("SCB", "=== TEST FAIL !! ===". UVM_LOW)
-        `uvm_info("SCB", "=============== Scoreboard Report =================", UVM_LOW)
+        if (fail_cnt == 0) `uvm_info("SCB", "=== TEST PASS !! ===", UVM_LOW)
+        else `uvm_info("SCB", "=== TEST FAIL !! ===", UVM_LOW)
+        `uvm_info("SCB", "=============== Scoreboard Report =================",
+                  UVM_LOW)
     endfunction
 endclass
 
@@ -430,22 +419,19 @@ class apb_subs extends uvm_subscriber #(apb_item);
 
     // covergroup
     covergroup u_cg;
-        cg_reg: coverpoint tr.paddr{
-            bins REG0 = {8'h00};   
-            bins REG1 = {8'h04};   
-            bins REG2 = {8'h08};   
-            bins REG3 = {8'h0C};   
+        cg_reg: coverpoint tr.paddr {
+            bins REG0 = {8'h00};
+            bins REG1 = {8'h04};
+            bins REG2 = {8'h08};
+            bins REG3 = {8'h0C};
         }
 
-        cg_rw: coverpoint tr.pwrite{
-            bins RD = {0};
-           bins WR = {1}  ;
-        }
+        cg_rw: coverpoint tr.pwrite {bins RD = {0}; bins WR = {1};}
 
-        cg_data: coverpoint tr.pdata{
+        cg_data: coverpoint tr.pdata {
             bins ZERO = {32'h0};
             bins MAZX = {32'hFFFF_FFFF};
-            bins PAT_AA = {32'AAAA_AAAA};
+            bins PAT_AA = {32'hAAAA_AAAA};
             bins PAT_55 = {32'h5555_5555};
             bins MID1 = {[32'h0 : 32'h0FFF_FFFF]};
             bins MID2 = {[32'h1000_0000 : 32'h1FFF_FFFF]};
@@ -454,8 +440,8 @@ class apb_subs extends uvm_subscriber #(apb_item);
             bins MID5 = {[32'h4000_0000 : 32'h4FFF_FFFF]};
             bins HIGH = {[32'h5000_0000 : 32'h5FFF_FFFF]};
         }
-        cg_reg_rw : cross cp_reg, cp_rw;
-        cg_reg_data : cross cp_reg, cp_data;
+        cg_reg_rw : cross cg_reg, cg_rw;
+        cg_reg_data : cross cg_reg, cg_data;
     //
     endgroup
 
@@ -556,9 +542,9 @@ class apb_test extends uvm_test;
 
     // run_phase
     virtual task run_phase(uvm_phase phase);
-        apb_seq u_seq;
+        apb_wr_rd_seq u_seq;
         phase.raise_objection(this);
-        u_seq = apb_seq::type_id::create("SEQ");
+        u_seq = apb_wr_rd_seq::type_id::create("SEQ");
         // u_seq.start(u_env.u_agt.u_sqr);
         #10;
         phase.drop_objection(this);
@@ -590,7 +576,7 @@ module tb_apb_uvm;
     end
 
     // apb_if instantiation
-    apb_if u_if (.i_clk(i_clk));
+    apb_if u_if (.PCLK(i_clk), .PRESETn(i_rst_n));
     // apb_uvm instantiation
 
     apb_uvm U_APB_UVM (
