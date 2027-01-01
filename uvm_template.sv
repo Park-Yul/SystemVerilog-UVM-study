@@ -22,7 +22,7 @@ class OOO_item extends uvm_sequence_item;
 
     // constraints
 
-    // uvm factory registy(object)
+    // uvm factory registry(object)
     `uvm_object_utils_begin(OOO_item)
     // `uvm_field_int(item_name, UVM_ALL_ON)
     `uvm_object_utils_end
@@ -34,14 +34,14 @@ class OOO_item extends uvm_sequence_item;
 
     // convert2string
     virtual function string convert2string();
-        return $sformatf("==="); // muy code
+        return $sformatf("==="); // my code
     endfunction
 
 endclass
 
 // OOO_base_seq(object)
 class OOO_base_seq extends uvm_sequence #(OOO_item);
-    // uvm factory registy(component)
+    // uvm factory registry(object)
     `uvm_object_utils(OOO_base_seq)
 
     // handle declaration
@@ -72,7 +72,7 @@ endclass
 
 // OOO_my_first_seq(object)
 class OOO_my_first_seq extends OOO_base_seq;
-    // uvm factory registy(component)
+    // uvm factory registry(object)
     `uvm_object_utils(OOO_my_first_seq)
 
     // repeat number
@@ -85,7 +85,7 @@ class OOO_my_first_seq extends OOO_base_seq;
 
     // body
     virtual task body();
-        `uvm_info("SEQ", "===", UVM_LOW) // mu code
+        `uvm_info("SEQ", "===", UVM_LOW) // my code
         repeat(repeat_num) begin
             do_write();
             do_read();
@@ -97,7 +97,7 @@ endclass
 
 // OOO_my_second_seq(object)
 class OOO_my_second_seq extends OOO_base_seq;
-    // uvm factory registy(object)
+    // uvm factory registry(object)
     `uvm_object_utils(OOO_my_second_seq)
 
     // repeat number
@@ -124,7 +124,7 @@ endclass
 
 // OOO_drv(component L4)
 class OOO_drv extends uvm_driver #(OOO_item);
-    // uvm factory registy(component)
+    // uvm factory registry(component)
     `uvm_component_utils(OOO_drv)
 
     // interface declaration
@@ -178,7 +178,7 @@ endclass
 
 // OOO_mon(component L4)
 class OOO_mon extends uvm_monitor;
-    // uvm factory registy(component)
+    // uvm factory registry(component)
     `uvm_component_utils(OOO_mon)
 
     // interface declaration
@@ -223,7 +223,7 @@ endclass
 
 // OOO_agt(component L3)
 class OOO_agt extends uvm_agent;
-    // uvm factory registy(component)
+    // uvm factory registry(component)
     `uvm_component_utils(OOO_agt)
 
     // handle declaration
@@ -264,7 +264,7 @@ endclass
 
 // OOO_scb(component L3)
 class OOO_scb extends uvm_scoreboard;
-    // uvm factory registy(component)
+    // uvm factory registry(component)
     `uvm_component_utils(OOO_scb)
 
     // handle declaration
@@ -305,7 +305,7 @@ endclass
 
 // OOO_subs(component L3)
 class OOO_subs extends uvm_subscriber #(OOO_item);
-    // uvm factory registy(component)
+    // uvm factory registry(component)
     `uvm_component_utils(OOO_subs)
 
     // handle declaration
@@ -354,7 +354,7 @@ endclass
 
 // OOO_env(component L2)
 class OOO_env extends uvm_env;
-    // uvm factory registy(component)
+    // uvm factory registry(component)
     `uvm_component_utils(OOO_env)
 
     // handle declaration
@@ -396,7 +396,7 @@ endclass
 
 // OOO_base_test(component L1)
 class OOO_base_test extends uvm_test;
-    // uvm factory registy(component)
+    // uvm factory registry(component)
     `uvm_component_utils(OOO_base_test)
 
     // handle declaration
