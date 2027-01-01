@@ -36,7 +36,6 @@ class OOO_item extends uvm_sequence_item;
     virtual function string convert2string();
         return $sformatf("==="); // my code
     endfunction
-
 endclass
 
 // OOO_base_seq(object)
@@ -67,7 +66,6 @@ class OOO_base_seq extends uvm_sequence #(OOO_item);
         // my code
         finish_item(u_item);
     endtask
-
 endclass
 
 // OOO_my_first_seq(object)
@@ -92,7 +90,6 @@ class OOO_my_first_seq extends OOO_base_seq;
             // my code
         end
     endtask
-
 endclass
 
 // OOO_my_second_seq(object)
@@ -118,7 +115,6 @@ class OOO_my_second_seq extends OOO_base_seq;
             finish_item(req);
         end
     endtask
-
 endclass
 
 
@@ -173,7 +169,6 @@ class OOO_drv extends uvm_driver #(OOO_item);
     // 4. report_phase(Typically no use)
     virtual function void report_phase(uvm_phase phase);
     endfunction
-
 endclass
 
 // OOO_mon(component L4)
@@ -218,7 +213,6 @@ class OOO_mon extends uvm_monitor;
     // 4. report_phase(Typically no use)
     virtual function void report_phase(uvm_phase phase);
     endfunction
-
 endclass
 
 // OOO_agt(component L3)
@@ -259,7 +253,6 @@ class OOO_agt extends uvm_agent;
     // 4. report_phase(Typically no use)
     virtual function void report_phase(uvm_phase phase);
     endfunction
-
 endclass
 
 // OOO_scb(component L3)
@@ -349,7 +342,6 @@ class OOO_subs extends uvm_subscriber #(OOO_item);
     virtual function void report_phase(uvm_phase phase);
         `uvm_info("COV", "===", UVM_LOW)
     endfunction
-
 endclass
 
 // OOO_env(component L2)
@@ -391,7 +383,6 @@ class OOO_env extends uvm_env;
     // 4. report_phase(typically no use)
     virtual function void report_phase(uvm_phase phase);
     endfunction
-
 endclass
 
 // OOO_base_test(component L1)
